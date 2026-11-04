@@ -1,0 +1,80 @@
+{
+  "version": "0.2.0",
+  "inputs": [
+    {
+      "id": "integration",
+      "type": "promptString",
+      "description": "Integration name (folder under integrations/)",
+      "default": "payment-gateway"
+    },
+    {
+      "id": "flow",
+      "type": "promptString",
+      "description": "Appium flow name (from automation.flows)",
+      "default": "smoke"
+    },
+    {
+      "id": "platform",
+      "type": "pickString",
+      "description": "Platform",
+      "options": ["android", "ios"],
+      "default": "android"
+    }
+  ],
+  "configurations": [
+    {
+      "name": "mobsanity: devices",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "mobsanity",
+      "args": ["devices"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "mobsanity: list integrations",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "mobsanity",
+      "args": ["list"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "mobsanity: run (manual)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "mobsanity",
+      "args": ["run", "${input:integration}", "--platform", "${input:platform}"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "mobsanity: run Appium flow",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "mobsanity",
+      "args": ["run", "${input:integration}", "--platform", "${input:platform}", "--flow", "${input:flow}"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "mobsanity: inspect screen (find locators)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "mobsanity",
+      "args": ["inspect", "${input:integration}", "--platform", "${input:platform}", "--watch"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "mobsanity: setup CA cert on device",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "mobsanity",
+      "args": ["setup-cert", "--platform", "${input:platform}"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    }
+  ]
+}

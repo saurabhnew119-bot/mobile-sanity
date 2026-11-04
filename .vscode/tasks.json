@@ -1,0 +1,70 @@
+{
+  "version": "2.0.0",
+  "inputs": [
+    {
+      "id": "integration",
+      "type": "promptString",
+      "description": "Integration name (folder under integrations/)",
+      "default": "payment-gateway"
+    },
+    {
+      "id": "newName",
+      "type": "promptString",
+      "description": "New integration name, e.g. upi-provider"
+    },
+    {
+      "id": "androidPackage",
+      "type": "promptString",
+      "description": "Android package id",
+      "default": "com.monocept.app"
+    },
+    {
+      "id": "hosts",
+      "type": "promptString",
+      "description": "Comma-separated vendor hosts to capture",
+      "default": "api.vendor.com"
+    }
+  ],
+  "tasks": [
+    {
+      "label": "Sanity: run one integration",
+      "type": "shell",
+      "command": "${workspaceFolder}\\integrations\\${input:integration}\\run.ps1",
+      "problemMatcher": [],
+      "group": { "kind": "test", "isDefault": true },
+      "presentation": { "reveal": "always", "panel": "dedicated" }
+    },
+    {
+      "label": "Sanity: run ALL integrations",
+      "type": "shell",
+      "command": "${workspaceFolder}\\mobsanity.ps1 run-all",
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated" }
+    },
+    {
+      "label": "Sanity: new integration project",
+      "type": "shell",
+      "command": "${workspaceFolder}\\mobsanity.ps1 new ${input:newName} --android-package ${input:androidPackage} --ios-bundle ${input:androidPackage} --hosts ${input:hosts}",
+      "problemMatcher": []
+    },
+    {
+      "label": "Sanity: list devices",
+      "type": "shell",
+      "command": "${workspaceFolder}\\mobsanity.ps1 devices",
+      "problemMatcher": []
+    },
+    {
+      "label": "Sanity: open last report",
+      "type": "shell",
+      "command": "code (Join-Path (Get-Content '${workspaceFolder}\\sessions\\${input:integration}\\LATEST.txt' -TotalCount 1) 'summary.md')",
+      "problemMatcher": []
+    },
+    {
+      "label": "Setup: install Python deps into .venv",
+      "type": "shell",
+      "command": "if (-not (Test-Path .venv)) { python -m venv .venv }; .\\.venv\\Scripts\\python -m pip install -r requirements.txt",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    }
+  ]
+}

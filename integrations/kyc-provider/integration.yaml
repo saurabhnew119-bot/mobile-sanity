@@ -1,0 +1,52 @@
+# kyc-provider - third-party integration sanity project
+# Re-run just this integration:  .\run.ps1   (Windows)   or   ./run.sh   (macOS/Linux)
+# Options: --platform android|ios  --device <udid>  --mode manual|appium  --install  --duration 120
+
+name: kyc-provider
+description: "Digio eKYC / Aadhaar verification"
+
+app:
+  android:
+    package: com.monocept.app
+    # activity: .MainActivity          # optional; default = launcher activity
+    # apk: ./build/app-debug.apk        # optional; installed with --install or when app is missing
+  ios:
+    bundle_id: com.monocept.app
+    # ipa: ./build/app.ipa
+
+capture:
+  # Only record traffic to these hosts (substring match, or "re:<regex>"). Empty list = record everything.
+  hosts:
+    - api.digio.in
+  include_body: true
+  max_body_bytes: 262144
+  mask_headers: [authorization, cookie, set-cookie, x-api-key]
+
+proxy:
+  port: 8080
+  listen_host: 0.0.0.0
+  android_mode: usb            # usb = adb reverse (no Wi-Fi needed) | wifi = device points at PC LAN IP
+
+automation:
+  mode: manual                 # manual = you tap through the flow, Enter to stop | appium = run steps below
+  timeout_seconds: 180         # manual mode: auto-stop after this many seconds
+  appium_url: http://127.0.0.1:4723
+  settle_seconds: 3
+  stop_on_failure: true
+  steps:                       # used when mode: appium (see mobsanity/automation/appium_flow.py for all actions)
+    - wait: 3
+    # - tap:      { text: "Continue" }
+    # - type:     { id: "com.monocept.app:id/amount", text: "100" }
+    # - tap:      { accessibility_id: "Pay Now" }
+    # - wait_for: { text: "Payment successful", timeout: 60 }
+    # - screenshot: "after-payment"
+
+sanity:
+  must_hit:                    # endpoints that MUST be called with the given status (default 2xx)
+    []
+    # - { method: POST, path: "/v1/orders", status: 2xx }
+    # - { host: api.example.com, path: "^/v1/payments/", status: [200, 201] }
+  max_failures: 0              # allowed 4xx/5xx/connection errors across captured hosts
+  # ignore_failures: ["/analytics", "/log"]
+  max_latency_ms: 8000
+  min_requests: 1

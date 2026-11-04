@@ -1,0 +1,4 @@
+mitmproxy>=10.0
+pymobiledevice3>=4.0
+Appium-Python-Client>=4.0
+PyYAML>=6.0

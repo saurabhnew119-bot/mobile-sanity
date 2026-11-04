@@ -1,0 +1,11 @@
+# Appium steps for the refund flow. Run with:  .\run.ps1 --flow refund
+steps:
+  - wait: 3
+  - tap_if_present: { text: "Allow", timeout: 3 }
+  - tap:      { text: "Orders" }
+  - scroll_to: { text: "order_", max_swipes: 5 }
+  - tap:      { xpath: "(//*[contains(@text,'order_')])[1]" }
+  - tap:      { text: "Refund" }
+  - tap:      { text: "Confirm" }
+  - wait_for: { text: "Refund initiated", timeout: 60 }
+  - screenshot: "refund-initiated"

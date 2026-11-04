@@ -1,0 +1,88 @@
+# payment-gateway - third-party integration sanity project
+# Re-run just this integration:  .\run.ps1   (Windows)   or   ./run.sh   (macOS/Linux)
+#   .\run.ps1                       manual: you tap through checkout, press Enter when done
+#   .\run.ps1 --flow smoke          Appium: app opens and lands on home
+#   .\run.ps1 --flow checkout       Appium drives the checkout flow below
+#   .\run.ps1 --flow refund         Appium steps from flows/refund.yaml
+# Find locators for new steps:  ..\..\mobsanity.ps1 inspect payment-gateway --watch
+
+name: payment-gateway
+description: "Razorpay checkout from the app"
+
+app:
+  android:
+    package: com.monocept.app
+    # activity: .MainActivity
+    # apk: ./build/app-debug.apk
+  ios:
+    bundle_id: com.monocept.app
+    # ipa: ./build/app.ipa
+
+capture:
+  hosts:
+    - api.razorpay.com
+    - lumberjack.razorpay.com
+    - checkout.razorpay.com
+  include_body: true
+  max_body_bytes: 262144
+  mask_headers: [authorization, cookie, set-cookie, x-api-key]
+
+proxy:
+  port: 8080
+  listen_host: 0.0.0.0
+  android_mode: usb
+
+automation:
+  mode: manual                     # default when run without --flow / --mode
+  timeout_seconds: 180
+  appium_url: http://127.0.0.1:4723
+  auto_start_appium: true          # starts `appium` for you if port 4723 is closed
+  implicit_wait: 10
+  settle_seconds: 5
+  stop_on_failure: true
+  vars:                            # referenced as ${vars.x}; secrets can come from ${env.NAME}
+    amount: "100"
+    test_card: "4111111111111111"
+    expiry: "12/30"
+    cvv: "123"
+
+  steps:                           # default flow (used by --mode appium without --flow)
+    - wait: 3
+    - screenshot: "home"
+
+  flows:
+    smoke:
+      - wait: 3
+      - tap_if_present: { text: "Allow", timeout: 3 }
+      - assert_visible: { id: "com.monocept.app:id/home_container", timeout: 20 }
+      - screenshot: "home"
+
+    checkout:                      # replace the locators with what `inspect` shows for your build
+      - wait: 3
+      - tap_if_present: { text: "Allow", timeout: 3 }
+      - tap:      { text: "Pay now" }
+      - type:     { id: "com.monocept.app:id/amount", text: "${vars.amount}" }
+      - hide_keyboard: true
+      - tap:      { text: "Continue" }
+      - log:      "Razorpay checkout should be opening (webview)"
+      - wait_for: { xpath: "//android.webkit.WebView", timeout: 30 }
+      - context:  webview                                # Razorpay checkout is a web page
+      - tap:      { xpath: "//*[contains(text(),'Card')]" }
+      - type:     { xpath: "//input[@name='card.number']", text: "${vars.test_card}" }
+      - type:     { xpath: "//input[@name='card.expiry']", text: "${vars.expiry}" }
+      - type:     { xpath: "//input[@name='card.cvv']",    text: "${vars.cvv}" }
+      - tap:      { xpath: "//button[contains(.,'Pay')]" }
+      - context:  native
+      - wait_for: { text: "Payment successful", timeout: 90 }
+      - screenshot: "payment-success"
+
+    refund: flows/refund.yaml      # longer flows can live in their own file
+
+sanity:
+  must_hit:
+    - { method: POST, path: "/v1/orders", status: 2xx }
+    - { path: "/v1/payments", status: 2xx }
+  max_failures: 0
+  ignore_failures: ["lumberjack"]  # analytics beacons may 4xx without breaking checkout
+  max_latency_ms: 8000
+  min_requests: 1

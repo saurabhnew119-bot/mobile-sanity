@@ -1,0 +1,19 @@
+{
+  "python.defaultInterpreterPath": "${workspaceFolder}\\.venv\\Scripts\\python.exe",
+  "python.terminal.activateEnvironment": true,
+  "python.analysis.extraPaths": ["${workspaceFolder}"],
+  "files.exclude": {
+    "**/__pycache__": true,
+    "**/*.pyc": true
+  },
+  "search.exclude": {
+    ".venv": true,
+    "sessions": true
+  },
+  "yaml.schemas": {},
+  "files.associations": {
+    "integration.yaml": "yaml",
+    "*.har": "json"
+  },
+  "editor.rulers": [110]
+}
