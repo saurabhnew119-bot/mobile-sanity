@@ -20,3 +20,7 @@ blob-report/
 playwright/.cache/
 .DS_Store
 Thumbs.db
+
+# mobsanity recordings / exports and proxy certs (may contain personal data or tokens)
+*.har
+mitmproxy-ca*

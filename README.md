@@ -1,5 +1,7 @@
 # mobile-sanity (`mobsanity`)
 
+> Full guide: [docs/PROJECT_GUIDE.md](docs/PROJECT_GUIDE.md) - config template: [integrations/integration.example.yaml](integrations/integration.example.yaml)
+
 Connect a **physical Android or iOS device**, launch your app, **record every third-party
 request/response** for the session, and get a **PASS/FAIL sanity verdict**.
 Every third-party integration is its own small project under `integrations/<name>/`, so you can

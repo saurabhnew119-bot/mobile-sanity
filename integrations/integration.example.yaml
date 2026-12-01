@@ -1,0 +1,73 @@
+# integration.example.yaml - commented template for integrations/<name>/integration.yaml
+#
+# How to use:
+#   - Easiest: run  .\mobsanity.ps1 new <name> ...  and edit the generated integrations/<name>/integration.yaml.
+#   - Or copy this file to integrations/<name>/integration.yaml and replace the placeholders.
+# This file itself is NOT loaded as an integration (only folders containing integration.yaml are).
+# Every key is optional unless marked REQUIRED. Defaults are shown as the values below.
+# Placeholder values only. Do NOT put real secrets here - this file is committed. Use ${env.NAME} instead.
+#
+# Environment variables (set in your shell, not in this file):
+#   MOBSANITY_IOS_TUNNEL   optional; iOS 17+ only. "userspace" (default) or "tunneld".
+#   <NAME>                 any variable referenced as ${env.NAME} in automation steps.
+
+name: my-integration                  # optional; default = folder name
+description: "Vendor checkout"        # optional; free text shown in reports
+
+app:                                  # REQUIRED: at least one of app.android / app.ios
+  android:
+    package: com.example.app          # REQUIRED for Android runs: package id
+    activity: .MainActivity           # optional; default = launcher activity
+    apk: ./build/app-debug.apk        # optional; path relative to this folder; installed with --install or when missing
+  ios:
+    bundle_id: com.example.app        # REQUIRED for iOS runs: bundle id
+    ipa: ./build/app.ipa              # optional; same install rules as apk
+
+capture:
+  hosts:                              # hosts to record; plain = exact/subdomain/substring, "re:<regex>" = regex; [] = ALL traffic
+    - api.vendor.example
+    - "re:.*\\.vendor\\.example$"
+  include_body: true                  # record request/response bodies (bodies are NOT masked)
+  max_body_bytes: 262144              # longer bodies are truncated
+  mask_headers: [authorization, cookie, set-cookie, x-api-key]   # header values replaced with ***MASKED***; replaces the default list
+
+proxy:
+  port: 8080                          # mitmdump listen port; must be free
+  listen_host: 0.0.0.0                # bind address; 127.0.0.1 is enough for android_mode: usb
+  android_mode: usb                   # usb = adb reverse (no Wi-Fi) | wifi = phone points at the PC LAN IP
+
+automation:
+  mode: manual                        # manual | appium; overridden by --mode / --flow
+  timeout_seconds: 180                # manual mode: auto-stop after N seconds (--duration overrides)
+  appium_url: http://127.0.0.1:4723   # Appium server; for iOS point this at an Appium server on a Mac
+  auto_start_appium: true             # start `appium` if the URL is local and the port is closed
+  implicit_wait: 10                   # default seconds to wait for elements
+  settle_seconds: 3                   # keep recording N seconds after the last step
+  stop_on_failure: true               # stop the flow at the first failed step
+  vars:                               # used as ${vars.NAME}; only public test values here
+    amount: "100"                     # secrets: do not store here; use ${env.NAME} directly inside a step
+  capabilities: {}                    # extra Appium capabilities; keys without ":" get the "appium:" prefix
+  steps:                              # REQUIRED for --mode appium without --flow: default flow
+    - wait: 3
+    - tap_if_present: { text: "Allow", timeout: 3 }
+    - screenshot: "home"
+    # - tap:      { text: "Continue" }
+    # - type:     { id: "com.example.app:id/amount", text: "${vars.amount}" }
+    # - type:     { id: "com.example.app:id/otp", text: "${env.TEST_OTP}" }
+    # - context:  webview
+    # - wait_for: { text: "Success", timeout: 60 }
+  flows: {}                           # named flows for --flow <name>: a step list, or a path to a YAML file with "steps:"
+    # smoke:
+    #   - wait: 3
+    #   - screenshot: "home"
+    # refund: flows/refund.yaml
+
+sanity:
+  must_hit:                           # endpoints that must be called; status default 2xx (number, Nxx, or list)
+    - { method: POST, path: "/v1/orders", status: 2xx }            # path = regex
+    # - { host: api.vendor.example, path: "^/v1/payments/", status: [200, 201] }   # host = substring
+    # - { url: "vendor\\.example/v1/status" }                       # url = regex on the full URL
+  max_failures: 0                     # allowed 4xx/5xx/connection errors; null = check off
+  ignore_failures: []                 # URL regexes whose failures are not counted, e.g. ["/analytics"]
+  max_latency_ms: 8000                # fail if any request is slower; null = check off (code default)
+  min_requests: 1                     # fail if fewer requests were captured
